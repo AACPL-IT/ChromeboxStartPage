@@ -303,15 +303,24 @@
   }
   .catalog-row input::placeholder { color: var(--ink-soft); opacity: 0.85; }
   .catalog-row input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-  .catalog-btn {
+  .search-btn {
     display: inline-flex; align-items: center; gap: 0.45rem;
     font: inherit; font-weight: 700; white-space: nowrap;
-    color: #ffffff; background: var(--sapphire);
-    border: 2px solid var(--sapphire); border-radius: 0 0.4rem 0.4rem 0;
     padding: 0.45rem 1.1rem; cursor: pointer;
   }
-  .catalog-btn:hover { background: var(--midnight); border-color: var(--midnight); }
-  .catalog-btn svg { width: 1.2rem; height: 1.2rem; }
+  .search-btn svg { width: 1.25rem; height: 1.25rem; flex: none; }
+  /* Library catalog: solid brand blue */
+  .search-catalog {
+    color: #ffffff; background: var(--sapphire);
+    border: 2px solid var(--sapphire); border-radius: 0;
+  }
+  .search-catalog:hover { background: var(--midnight); border-color: var(--midnight); }
+  /* Google: white with a dark outline, so the two choices look clearly different */
+  .search-google {
+    color: var(--midnight); background: #ffffff;
+    border: 2px solid var(--midnight); border-radius: 0 0.4rem 0.4rem 0;
+  }
+  .search-google:hover { background: #e6eef1; }
   @media (prefers-color-scheme: dark) {
     .catalog-row input { border-color: var(--cyan); }
   }
@@ -393,14 +402,6 @@
   }
 
 
-  /* Taskbar message: an invisible copy of the Spanish sentence reserves its width,
-     so the down arrow sits in the same spot (over the taskbar icons) in both languages */
-  .tools-text { display: inline-grid; }
-  .tools-text > span { grid-area: 1 / 1; }
-  .tools-sizer { visibility: hidden; }
-  @media (max-width: 40rem), (max-height: 32rem) {
-    .tools-sizer { display: none; }
-  }
 
   /* ---------- Accessibility adjustments ---------- */
   /* Hidden text for screen readers only */
@@ -416,9 +417,10 @@
   @media (max-width: 40rem), (max-height: 32rem) {
     body footer { position: static; box-shadow: none; }
     html { scroll-padding-bottom: 0; }
-    .services, .topbar .why-btn, .catalog-btn { white-space: normal; }
+    .services, .topbar .why-btn, .search-btn { white-space: normal; }
     .catalog-row input { border-right: 2px solid var(--sapphire); border-radius: 0.4rem; }
-    .catalog-btn { border-radius: 0.4rem; margin-top: 0.4rem; }
+    .search-btn { border-radius: 0.4rem; margin-top: 0.4rem; }
+    .search-catalog { margin-right: 0.4rem; }
   }
 
   /* Keep the color bar and taskbar pointers in view while the page scrolls */
@@ -536,13 +538,16 @@
 <main>
 <div class="main-inner">
   <form class="catalog" id="catalog-form" role="search">
-    <label class="catalog-label" for="catalog-q" data-i18n="catalogLabel">Search the library catalog</label>
+    <label class="catalog-label" for="catalog-q" data-i18n="catalogLabel">Search</label>
     <div class="catalog-row">
-      <input id="catalog-q" type="search" autocomplete="off" placeholder="Books, movies, music, and more" data-i18n-placeholder="catalogPlaceholder">
-      <button type="submit" class="catalog-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
-        <span data-i18n="catalogBtn">Search Catalog</span>
-        <span class="sr-only" data-i18n="newTab">(opens in a new tab)</span>
+      <input id="catalog-q" type="search" autocomplete="off" placeholder="What are you looking for?" data-i18n-placeholder="catalogPlaceholder">
+      <button type="submit" class="search-btn search-catalog" data-target="catalog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="4" height="16" rx="1"/><rect x="9" y="4" width="4" height="16" rx="1"/><path d="m15 5.5 3.6-.9 2.9 14.6-3.6.9z"/></svg>
+        <span data-i18n="catalogBtn"><span class="sr-only">Search the </span>Library catalog<span class="sr-only"> (opens in a new tab)</span></span>
+      </button>
+      <button type="submit" class="search-btn search-google" data-target="google">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3Z"/></svg>
+        <span data-i18n="googleBtn"><span class="sr-only">Search </span>Google<span class="sr-only"> (opens in a new tab)</span></span>
       </button>
     </div>
   </form>
@@ -601,15 +606,11 @@
   <div class="shelf">
     <div class="shelf-inner">
       <p>
-        <span class="tools-text">
-          <span data-i18n="shelfLeft">Popular tools are on the taskbar below.</span>
-          <span class="tools-sizer" aria-hidden="true">Las herramientas más usadas están en la barra de tareas de abajo.</span>
-        </span>
-        <svg class="bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7"/></svg>
+        <span data-i18n="shelfLeft">Popular tools are on the taskbar below.</span>
       </p>
       <p class="shelf-exit">
-        <span data-i18n="shelfRight">Done? Click Exit Session in the lower right corner.</span>
-        <svg class="bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 8v9H8"/></svg>
+        <svg class="bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7"/></svg>
+        <span data-i18n="shelfRight">Finished? Click Exit Session.</span>
       </p>
     </div>
   </div>
@@ -700,10 +701,10 @@
       save3: "Imprímalo",
       access: "<strong>¿Necesita ayuda para ver u oír la pantalla?</strong> Las opciones de accesibilidad están en la bandeja del sistema, en la esquina inferior derecha de la pantalla.",
       help: "<strong>¿Necesita ayuda?</strong> El personal de la biblioteca con gusto le ayudará. Pregunte en el mostrador de servicio.",
-      catalogLabel: "Buscar en el catálogo de la biblioteca",
-      catalogPlaceholder: "Libros, películas, música y más",
-      catalogBtn: "Buscar en el catálogo",
-      newTab: "(se abre en una pestaña nueva)",
+      catalogLabel: "Buscar",
+      catalogPlaceholder: "¿Qué está buscando?",
+      catalogBtn: "<span class=\"sr-only\">Buscar en el </span>Catálogo de la biblioteca<span class=\"sr-only\"> (se abre en una pestaña nueva)</span>",
+      googleBtn: "<span class=\"sr-only\">Buscar en </span>Google<span class=\"sr-only\"> (se abre en una pestaña nueva)</span>",
       whyBtn: "¿Por qué Chromebox?",
       newTag: "Nuevo",
       whyTitle: "Por qué cambiamos a Chromebox",
@@ -715,7 +716,7 @@
       r3Title: "Diseñadas para el uso que usted les da",
       r3Body: "Nuestros propios datos muestran que <strong>la gran mayoría de los usuarios usa nuestras computadoras para navegar por internet</strong>. Las Chromebox están diseñadas en torno al navegador web, así que hacen bien ese trabajo y dejan fuera mucho de lo que hace que otros sistemas operativos sean más difíciles de proteger.",
       shelfLeft: "Las herramientas más usadas están en la barra de tareas de abajo.",
-      shelfRight: "¿Terminó? Haga clic en Exit Session en la esquina inferior derecha."
+      shelfRight: "¿Terminó? Haga clic en Exit Session."
     }
   };
 
@@ -793,14 +794,23 @@
   };
 
 
-  // Catalog search: opens the results in a new tab. A blank search opens the catalog home page.
+  // Search: the "Library catalog" or "Google" button opens results in a new tab.
+  // Pressing Enter uses the first button (Library catalog). A blank search opens that site's home page.
   const CATALOG = "https://catalog.aacpl.net";
+  const GOOGLE = "https://www.google.com";
   document.getElementById("catalog-form").addEventListener("submit", e => {
     e.preventDefault();
+    const target = (e.submitter && e.submitter.dataset.target) || "catalog";
     const q = document.getElementById("catalog-q").value.trim();
-    const url = q
-      ? CATALOG + "/Union/Search?view=list&searchIndex=Keyword&basicType=Keyword&searchSource=local&lookfor=" + encodeURIComponent(q)
-      : CATALOG + "/";
+    let url;
+    if (target === "google") {
+      // udm=14 opens Google's "Web" view: plain links, no AI Overview
+      url = q ? GOOGLE + "/search?udm=14&q=" + encodeURIComponent(q) : GOOGLE + "/";
+    } else {
+      url = q
+        ? CATALOG + "/Union/Search?view=list&searchIndex=Keyword&basicType=Keyword&searchSource=local&lookfor=" + encodeURIComponent(q)
+        : CATALOG + "/";
+    }
     window.open(url, "_blank", "noopener");
   });
 
