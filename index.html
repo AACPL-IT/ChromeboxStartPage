@@ -440,6 +440,53 @@
     .card:has(> .bb-lime)    { background: #18463C; }
   }
 
+
+  /* ---------- Card layout: big Print and Internet cards on the left ---------- */
+  .cards {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-areas:
+      "print privacy"
+      "print help"
+      "web   lock"
+      "web   access";
+  }
+  .c-print { grid-area: print; }
+  .c-web { grid-area: web; }
+  .c-privacy { grid-area: privacy; }
+  .c-help { grid-area: help; }
+  .c-lock { grid-area: lock; }
+  .c-access { grid-area: access; }
+  .card { align-items: center; }
+  /* Smaller cards on the right: tighter padding and smaller icons so everything fits on screen */
+  .card:not(.card-big) { padding: clamp(0.55rem, 1vw, 0.8rem) clamp(0.75rem, 1.3vw, 1rem); gap: 0.85rem; }
+  .card:not(.card-big) .big-badge { width: clamp(2.75rem, 2.4rem + 0.8vw, 3.4rem); }
+  .card:not(.card-big) .big-badge { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.85); }
+  .cards { gap: clamp(0.55rem, 1vw, 0.85rem); }
+  .card-big { padding: clamp(1rem, 2vw, 1.6rem); gap: clamp(1rem, 2vw, 1.75rem); }
+  .card-big .big-badge { width: clamp(4.25rem, 3.4rem + 2vw, 5.5rem); }
+  .card-big h2 { font-size: clamp(1.7rem, 1.1rem + 1.7vw, 2.6rem); line-height: 1.1; margin-bottom: 0.35rem; }
+  .card-big p, .card-big .link-btn { font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.35rem); }
+  /* The Internet card is one big link */
+  .card-link { color: inherit; text-decoration: none; cursor: pointer; }
+  .card-link h2 { color: var(--ink); }
+  .card-link:hover { border-color: var(--sapphire); box-shadow: 0 0.35rem 1rem rgba(4, 45, 58, 0.15); }
+  .card-link:hover h2 { text-decoration: underline; text-underline-offset: 0.12em; }
+  .card-link:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
+  /* New badge color for accessibility (Internet now uses cyan) */
+  .bb-sapphire { background: var(--sapphire); color: #ffffff; }
+  .card:has(> .bb-sapphire) { background: #E0EAED; }
+  @media (prefers-color-scheme: dark) {
+    .card:has(> .bb-sapphire) { background: #063646; }
+    .card-link:hover { border-color: var(--cyan); }
+  }
+  /* Narrow screens or high zoom: one column, Print and Internet first */
+  @media (max-width: 52rem) {
+    .cards {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "print" "web" "privacy" "help" "lock" "access";
+    }
+  }
+
   /* ---------- Accessibility adjustments ---------- */
   /* Hidden text for screen readers only */
   .sr-only {
@@ -589,7 +636,21 @@
     </div>
   </form>
   <section class="cards">
-    <div class="card">
+    <div class="card card-big c-print">
+      <span class="big-badge bb-pumpkin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/><path d="M17.5 12h.01" stroke-width="2.6"/></svg></span>
+      <div>
+        <h2 data-i18n="printTitle">Need to print?</h2>
+        <p data-i18n="printBody"><a href="https://aacpl-it.github.io/Smart-Alec-Print/how-to-print.html" target="_blank" rel="noopener">Click HERE for instructions<span class="sr-only"> (opens in a new tab)</span></a><br>or click the taskbar <strong>Printer icon</strong>.</p>
+      </div>
+    </div>
+    <a class="card card-big card-link c-web" href="https://www.google.com/" target="_blank" rel="noopener">
+      <span class="big-badge bb-cyan" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3Z"/></svg></span>
+      <div>
+        <h2 data-i18n="webTitle">Browse the internet</h2>
+        <p data-i18n="webBody">Opens a new tab in Google Chrome.</p>
+      </div>
+    </a>
+    <div class="card c-privacy">
       <span class="big-badge bb-green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 9.5 4-1.2 7-5 7-9.5V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
       <div>
         <h2 data-i18n="privacyTitle">Your privacy is protected</h2>
@@ -597,41 +658,25 @@
         <p data-i18n="privacyBody2">Nothing you do here is saved after you click <strong>Exit Session</strong>.</p>
       </div>
     </div>
-    <div class="card">
-      <span class="big-badge bb-pumpkin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/><path d="M17.5 12h.01" stroke-width="2.6"/></svg></span>
+    <div class="card c-help">
+      <span class="big-badge bb-lime" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5"/><path d="M12 18.5h.01" stroke-width="3"/></svg></span>
       <div>
-        <h2 data-i18n="printTitle">Need to print?</h2>
-        <p data-i18n="printBody"><button type="button" class="link-btn" data-open-dialog="print-help">Click HERE for instructions</button>, or click the <strong>Printer icon</strong> on the taskbar to get started.</p>
+        <h2 data-i18n="helpTitle">Need help?</h2>
+        <p data-i18n="helpBody">Visit the <strong>Service Desk</strong>.</p>
       </div>
     </div>
-    <div class="card">
-      <span class="big-badge bb-yellow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="9" width="10" height="13" rx="2"/><path d="M9 9V3h6v6"/><path d="M11 5.5h.01M13 5.5h.01"/></svg></span>
-      <div>
-        <h2 data-i18n="saveTitle">Want to keep your work? Save a copy before you go:</h2>
-        <ul>
-          <li data-i18n="save1">Copy it to your own USB drive</li>
-          <li data-i18n="save2">Email it to yourself, or upload it to your own online storage</li>
-          <li data-i18n="save3">Print it</li>
-        </ul>
-      </div>
-    </div>
-    <div class="card">
+    <div class="card c-lock">
       <span class="big-badge bb-blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/><path d="M12 15v2"/></svg></span>
       <div>
         <h2 data-i18n="lockTitle">Stepping away for a moment?</h2>
-        <p data-i18n="lockBody">Click the <strong>lock icon</strong> on the taskbar to lock your screen. This is a courtesy lock only, so <strong>don’t leave private information on the screen</strong> while you’re away.</p>
+        <p data-i18n="lockBody">Click the taskbar <strong>lock icon</strong>. It’s a courtesy lock, so don’t leave private information on the screen.</p>
       </div>
     </div>
-    <div class="card">
-      <span class="big-badge bb-cyan" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="1.8" fill="currentColor" stroke="none"/><path d="M5 8.5l7 1.5 7-1.5"/><path d="M12 10v4.5"/><path d="M12 14.5l-3 6.5M12 14.5l3 6.5"/></svg></span>
+    <div class="card c-access">
+      <span class="big-badge bb-sapphire" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="1.8" fill="currentColor" stroke="none"/><path d="M5 8.5l7 1.5 7-1.5"/><path d="M12 10v4.5"/><path d="M12 14.5l-3 6.5M12 14.5l3 6.5"/></svg></span>
       <div>
-        <p data-i18n="access"><strong>Need help seeing or hearing the screen?</strong> Accessibility options can be accessed by clicking the <strong>time</strong> in the system tray in the lower right corner.</p>
-      </div>
-    </div>
-    <div class="card">
-      <span class="big-badge bb-lime" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5"/><path d="M12 18.5h.01" stroke-width="3"/></svg></span>
-      <div>
-        <p data-i18n="help"><strong>Need a hand?</strong> Library staff are happy to help. Just ask at the service desk.</p>
+        <h2 data-i18n="accessTitle">Need accessibility options?</h2>
+        <p data-i18n="accessBody">Click the <strong>clock</strong> in the lower right corner.</p>
       </div>
     </div>
   </section>
@@ -642,9 +687,6 @@
   <div class="colorbar" aria-hidden="true"></div>
   <div class="shelf">
     <div class="shelf-inner">
-      <p>
-        <span data-i18n="shelfLeft">Popular tools are on the taskbar below.</span>
-      </p>
       <p class="shelf-exit">
         <svg class="bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7"/></svg>
         <span data-i18n="shelfRight">Finished? Click Exit Session.</span>
@@ -690,26 +732,6 @@
   </div>
 </dialog>
 
-<dialog class="why" id="print-help" aria-labelledby="print-help-title">
-  <div class="why-head">
-    <h2 id="print-help-title" data-i18n="printHelpTitle">How to print</h2>
-    <button class="why-close" type="button" aria-label="Close" data-i18n-label="closeLabel" data-close-dialog>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-    </button>
-  </div>
-  <div class="why-body" tabindex="0" role="region" aria-labelledby="print-help-title">
-    <div class="why-section">
-      <ol class="steps">
-        <li data-i18n="printStep1">Prepare the files you want to print. The print service accepts many popular file formats. One of the easiest ways to print is to start by creating a PDF by pressing <kbd>Ctrl</kbd> + <kbd>P</kbd> and using the <strong>Save as PDF</strong> option.</li>
-        <li data-i18n="printStep2"><a href="https://smartalecplus.smartalecprint.com/?ID=AnnearundelMD" target="_blank" rel="noopener" class="print-service-link">Click HERE<span class="sr-only"> to open the print service (opens in a new tab)</span></a> or click the <strong>Printer icon</strong> on the Chromebox taskbar.</li>
-        <li data-i18n="printStep3">Log in using your <strong>library card number</strong> and <strong>PIN/password</strong>.</li>
-        <li data-i18n="printStep4">Select the file(s) to print, then click <strong>Print</strong>.</li>
-        <li data-i18n="printStep5">You should receive a message saying <strong>Success</strong>.</li>
-        <li data-i18n="printStep6">Go to the <strong>Print Release Kiosk</strong> next to the library’s printer. Log in with your library card number and PIN/password to finish printing.</li>
-      </ol>
-    </div>
-  </div>
-</dialog>
 
 <script>
   const strings = {
@@ -721,22 +743,15 @@
       privacyBody1: "No fue necesario iniciar sesión porque no recopilamos ninguna información personal.",
       privacyBody2: "Nada de lo que haga aquí se guarda después de hacer clic en <strong>Exit Session</strong>.",
       printTitle: "¿Necesita imprimir?",
-      printBody: "<button type=\"button\" class=\"link-btn\" data-open-dialog=\"print-help\">Haga clic AQUÍ para ver las instrucciones</button> o haga clic en el <strong>icono de la impresora</strong> en la barra de tareas para comenzar.",
-      printHelpTitle: "Cómo imprimir",
-      printStep1: "Prepare los archivos que desea imprimir. El servicio de impresión acepta muchos formatos de archivo populares. Una de las formas más fáciles de imprimir es crear primero un PDF: presione <kbd>Ctrl</kbd> + <kbd>P</kbd> y use la opción <strong>Save as PDF</strong> (Guardar como PDF).",
-      printStep2: "<a href=\"https://smartalecplus.smartalecprint.com/?ID=AnnearundelMD\" target=\"_blank\" rel=\"noopener\" class=\"print-service-link\">Haga clic AQUÍ<span class=\"sr-only\"> para abrir el servicio de impresión (se abre en una pestaña nueva)</span></a> o en el <strong>icono de la impresora</strong> en la barra de tareas de la Chromebox.",
-      printStep3: "Inicie sesión con su <strong>número de tarjeta de la biblioteca</strong> y su <strong>PIN/contraseña</strong>.",
-      printStep4: "Seleccione el archivo o los archivos que desea imprimir y haga clic en <strong>Print</strong> (Imprimir).",
-      printStep5: "Debería recibir un mensaje que dice <strong>Success</strong> (éxito).",
-      printStep6: "Vaya al <strong>quiosco de liberación de impresiones</strong> (Print Release Kiosk) junto a la impresora de la biblioteca. Inicie sesión con su número de tarjeta de la biblioteca y su PIN/contraseña para terminar de imprimir.",
+      printBody: "<a href=\"https://aacpl-it.github.io/Smart-Alec-Print/how-to-print.html\" target=\"_blank\" rel=\"noopener\">Haga clic AQUÍ para ver las instrucciones<span class=\"sr-only\"> (en inglés; se abre en una pestaña nueva)</span></a><br>o haga clic en el <strong>icono de la impresora</strong> en la barra de tareas.",
+      webTitle: "Navegar por internet",
+      webBody: "Se abre una pestaña nueva en Google Chrome.",
+      helpTitle: "¿Necesita ayuda?",
+      helpBody: "Visite el <strong>mostrador de servicio</strong>.",
+      lockBody: "Haga clic en el <strong>icono del candado</strong> en la barra de tareas. Es un bloqueo de cortesía, así que no deje información privada en la pantalla.",
+      accessTitle: "¿Necesita opciones de accesibilidad?",
+      accessBody: "Haga clic en el <strong>reloj</strong> en la esquina inferior derecha.",
       lockTitle: "¿Se va a alejar por un momento?",
-      lockBody: "Haga clic en el <strong>icono del candado</strong> en la barra de tareas para bloquear la pantalla. Es solo un bloqueo de cortesía, así que <strong>no deje información privada en la pantalla</strong> mientras no esté.",
-      saveTitle: "¿Quiere conservar su trabajo? Guarde una copia antes de irse:",
-      save1: "Cópielo a su propia memoria USB",
-      save2: "Envíeselo por correo electrónico o súbalo a su propio almacenamiento en línea",
-      save3: "Imprímalo",
-      access: "<strong>¿Necesita ayuda para ver u oír la pantalla?</strong> Para ver las opciones de accesibilidad, haga clic en la <strong>hora</strong> en la bandeja del sistema, en la esquina inferior derecha.",
-      help: "<strong>¿Necesita ayuda?</strong> El personal de la biblioteca con gusto le ayudará. Pregunte en el mostrador de servicio.",
       catalogLabel: "Buscar",
       catalogPlaceholder: "¿Qué está buscando?",
       catalogBtn: "<span class=\"sr-only\">Buscar en el </span>Catálogo de la biblioteca<span class=\"sr-only\"> (se abre en una pestaña nueva)</span>",
@@ -751,7 +766,6 @@
       r2Body: "Los investigadores de seguridad están encontrando fallas en los sistemas operativos convencionales a un ritmo alarmante. Cada falla debe corregirse con una actualización, y las computadoras que esperan actualizaciones pueden estar en riesgo o fuera de servicio. Estos sistemas son mucho más complejos de lo que nuestros usuarios necesitan, y cada parte adicional es otro lugar donde algo puede salir mal.",
       r3Title: "Diseñadas para el uso que usted les da",
       r3Body: "Nuestros propios datos muestran que <strong>la gran mayoría de los usuarios usa nuestras computadoras para navegar por internet</strong>. Las Chromebox están diseñadas en torno al navegador web, así que hacen bien ese trabajo y dejan fuera mucho de lo que hace que otros sistemas operativos sean más difíciles de proteger.",
-      shelfLeft: "Las herramientas más usadas están en la barra de tareas de abajo.",
       shelfRight: "¿Terminó? Haga clic en Exit Session."
     }
   };
