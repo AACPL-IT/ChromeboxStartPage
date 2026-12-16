@@ -27,7 +27,10 @@
     overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-  .game { max-width: 500px; margin: 0 auto; padding: 12px 10px 20px; }
+  .game { --tile: clamp(44px, 14vw, 60px); --key-h: 54px; --key-w: 44px;
+    max-width: 500px; margin: 0 auto; padding: 12px 10px 20px; }
+  .col-left, .col-center, .col-right { min-width: 0; }
+  .hbtns { display: flex; flex-wrap: wrap; gap: 8px; }
   header { background: var(--brand); color: var(--brand-text); border-radius: 10px;
     padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   header .titles { flex: 1 1 200px; }
@@ -51,10 +54,10 @@
 
   .board { display: grid; gap: 6px; justify-content: center; margin: 0 auto 10px; }
   .row { display: grid; gap: 6px; }
-  .tile { width: clamp(44px, 14vw, 60px); height: clamp(44px, 14vw, 60px);
+  .tile { width: var(--tile); height: var(--tile);
     border: 2px solid var(--border); border-radius: 4px; position: relative;
     display: flex; align-items: center; justify-content: center;
-    font-size: clamp(1.4rem, 6vw, 2rem); font-weight: 700; text-transform: uppercase; background: #fff; }
+    font-size: calc(var(--tile) * .5); font-weight: 700; text-transform: uppercase; background: #fff; }
   .tile.filled { border-color: var(--filled-border); }
   .tile.active { background: #e8eef7; }
   .tile.correct { background: var(--correct); border-color: var(--correct); color: #fff; }
@@ -70,10 +73,10 @@
 
   .keyboard { display: grid; gap: 6px; margin-top: 6px; user-select: none; }
   .krow { display: flex; justify-content: center; gap: 5px; }
-  .key { flex: 1 1 0; max-width: 44px; min-width: 0; height: 54px; border: 0; border-radius: 5px;
+  .key { flex: 1 1 0; max-width: var(--key-w); min-width: 0; height: var(--key-h); border: 0; border-radius: 5px;
     background: var(--key); color: #000; font-size: 1.05rem; font-weight: 700; cursor: pointer;
     position: relative; padding: 0; text-transform: uppercase; }
-  .key.wide { max-width: 72px; flex-grow: 1.6; font-size: .8rem; text-transform: none; }
+  .key.wide { max-width: calc(var(--key-w) * 1.65); flex-grow: 1.6; font-size: .8rem; text-transform: none; }
   .key.correct { background: var(--correct); color: #fff; }
   .key.present { background: var(--present); color: #000; }
   .key.absent  { background: var(--absent);  color: #fff; }
@@ -117,6 +120,47 @@
   .close-btn { background: var(--brand); color: #fff; border: 0; border-radius: 6px;
     padding: 8px 16px; font-size: 1rem; font-weight: 600; cursor: pointer; }
 
+  /* ----- right-hand leaderboard ----- */
+  .col-right { border: 2px solid var(--brand); border-radius: 10px; padding: 14px; }
+  .col-right h2 { margin: 0 0 2px; font-size: 1.2rem; color: var(--brand); }
+  .side-meta { margin: 0 0 10px; color: var(--muted); }
+  .col-right table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  .col-right caption { text-align: left; font-weight: 700; padding: 8px 0 4px; }
+  .col-right th, .col-right td { text-align: left; padding: 4px 4px; border-bottom: 1px solid #d0d3d8; }
+  .col-right thead th { background: #eef1f6; }
+  .col-right tbody th { font-weight: inherit; }
+  .col-right .num { text-align: right; }
+  .col-right tr.mine td, .col-right tr.mine th { font-weight: 700; }
+  .col-right .empty { color: var(--muted); margin: 4px 0; }
+  .side-btn { background: var(--brand); color: #fff; border: 0; border-radius: 6px;
+    padding: 8px 14px; font-size: .95rem; font-weight: 600; cursor: pointer; margin-top: 6px; }
+  .col-right { margin-top: 18px; }
+
+  /* ----- wide screens: three columns, sized to fit the window height ----- */
+  @media (min-width: 1100px) and (min-height: 640px) {
+    .game { max-width: 1440px; display: grid; gap: 28px; align-items: start;
+      grid-template-columns: minmax(300px, 360px) minmax(520px, 1fr) minmax(280px, 340px);
+      padding: 20px 24px;
+      --tile: clamp(48px, calc((100vh - 330px) / 6.6), 76px);
+      --key-h: clamp(50px, 6.4vh, 64px); --key-w: 58px; }
+    .game.no-side { grid-template-columns: minmax(300px, 380px) minmax(520px, 1fr); max-width: 1100px; }
+    .col-left { display: flex; flex-direction: column; gap: 4px; }
+    header { flex-direction: column; align-items: stretch; padding: 16px; gap: 12px; }
+    header .titles { flex: none; }
+    h1 { font-size: 2rem; }
+    .modes { justify-content: flex-start; margin: 14px 0 2px; }
+    .instructions { text-align: left; margin: 8px 0; font-size: 1.05rem; }
+    .hint-line { text-align: left; }
+    .result { margin-top: 8px; }
+    .col-center { padding-top: 4px; }
+    .board { margin-bottom: 6px; }
+    .keyboard { max-width: 640px; margin: 4px auto 0; gap: 8px; }
+    .krow { gap: 6px; }
+    .key { font-size: 1.2rem; }
+    .key.wide { font-size: .9rem; }
+    .col-right { margin-top: 0; }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .tile.pop { animation: pop .1s ease-out; }
     .tile.reveal { animation: flip .45s ease-in-out both; }
@@ -132,31 +176,42 @@
 </head>
 <body>
 <main class="game" id="game">
-  <header>
-    <div class="titles">
-      <h1 id="title">Libble</h1>
-      <p class="subtitle" id="subtitle"></p>
-    </div>
-    <button type="button" class="hbtn" id="lbBtn" hidden></button>
-    <button type="button" class="hbtn" id="helpBtn"></button>
-    <button type="button" class="hbtn" id="langBtn"></button>
-  </header>
+  <div class="col-left">
+    <header>
+      <div class="titles">
+        <h1 id="title">Libble</h1>
+        <p class="subtitle" id="subtitle"></p>
+      </div>
+      <div class="hbtns">
+        <button type="button" class="hbtn" id="lbBtn" hidden></button>
+        <button type="button" class="hbtn" id="helpBtn"></button>
+        <button type="button" class="hbtn" id="langBtn"></button>
+      </div>
+    </header>
 
-  <div class="modes" role="group" id="modeGroup">
-    <button type="button" id="modeAdult" aria-pressed="true"></button>
-    <button type="button" id="modeKids" aria-pressed="false"></button>
+    <div class="modes" role="group" id="modeGroup">
+      <button type="button" id="modeAdult" aria-pressed="true"></button>
+      <button type="button" id="modeKids" aria-pressed="false"></button>
+    </div>
+
+    <p class="instructions" id="instructions"></p>
+    <p class="hint-line" id="hintLine" hidden><button type="button" class="hint-btn" id="hintBtn"></button></p>
+
+    <div id="resultArea"></div>
   </div>
 
-  <p class="instructions" id="instructions"></p>
+  <div class="col-center">
+    <div class="board" id="board" role="group"></div>
+    <p class="msg" id="msg" aria-hidden="true"></p>
+    <div class="keyboard" id="keyboard" role="group"></div>
+  </div>
 
-  <div class="board" id="board" role="group"></div>
-
-  <p class="msg" id="msg" aria-hidden="true"></p>
-  <p class="hint-line" id="hintLine" hidden><button type="button" class="hint-btn" id="hintBtn"></button></p>
-
-  <div id="resultArea"></div>
-
-  <div class="keyboard" id="keyboard" role="group"></div>
+  <aside class="col-right" id="side" aria-labelledby="sideTitle" hidden>
+    <h2 id="sideTitle"></h2>
+    <p class="side-meta" id="sideMeta"></p>
+    <div id="sideBody"></div>
+    <p><button type="button" class="side-btn" id="sideFull"></button></p>
+  </aside>
 
   <div class="sr-only" aria-live="polite" aria-atomic="true" id="live"></div>
   <div class="sr-only" aria-live="assertive" aria-atomic="true" id="alert"></div>
@@ -246,6 +301,7 @@
       initialsHelp: "1 to 3 letters. Please don’t use your full name.",
       save: "Save", saving: "Saving…", saved: "Saved! You’re on the leaderboard.",
       viewLb: "See the leaderboard", playingAt: b => `Playing at ${b}`, playingOutside: "Playing outside the library", otherName: "Outside the library",
+      sideTitle: "Today’s leaders", fullLb: "Full leaderboard", sideCaption: "Top 5 players today",
       topOutside: "Top players outside the library", chooseDifferent: "Please choose different initials.", needLetters: "Enter 1 to 3 letters (A to Z).",
       lbError: "The leaderboard isn’t available right now.", loading: "Loading…",
       topAll: "Top players: all branches", topBranch: b => `Top players at ${b}`,
@@ -292,6 +348,7 @@
       initialsHelp: "De 1 a 3 letras. Por favor, no uses tu nombre completo.",
       save: "Guardar", saving: "Guardando…", saved: "¡Listo! Ya estás en la clasificación.",
       viewLb: "Ver la clasificación", playingAt: b => `Jugando en ${b}`, playingOutside: "Jugando fuera de la biblioteca", otherName: "Fuera de la biblioteca",
+      sideTitle: "Líderes de hoy", fullLb: "Clasificación completa", sideCaption: "Los 5 mejores jugadores de hoy",
       topOutside: "Mejores jugadores fuera de la biblioteca", chooseDifferent: "Por favor, elige otras iniciales.", needLetters: "Escribe de 1 a 3 letras (A a Z).",
       lbError: "La clasificación no está disponible en este momento.", loading: "Cargando…",
       topAll: "Mejores jugadores: todas las sucursales", topBranch: b => `Mejores jugadores en ${b}`,
@@ -384,6 +441,7 @@
       if (game.over && !game.resultId) { game.finishSent = false; game.finishFailed = false; reportFinish(); }
     }
     render(true);
+    refreshSide();
   }
   function save() { if (!practice) store.set(game.key || storeKey(), game); }
 
@@ -673,7 +731,7 @@
     g.finishSent = true; save();
     api("finish", { puzzle: todayIndex() + 1, lang, mode, guesses: g.guesses.length,
                          won: g.won, hint: g.hintPos !== null })
-      .then(d => { g.resultId = d.id; if (g === game) { save(); renderLbSlot(); } else saveGame(g); })
+      .then(d => { g.resultId = d.id; if (g === game) { save(); renderLbSlot(); refreshSide(); } else saveGame(g); })
       .catch(() => { g.finishFailed = true; if (g === game) renderLbSlot(); });
   }
   function saveGame(g) { /* save a game that is no longer on screen */
@@ -734,6 +792,7 @@
         await api("name", { id: game.resultId, initials: v });
         game.named = v; save();
         renderLbSlot();
+        refreshSide();
         const st = slot.querySelector(".lb-status");
         if (st) { st.tabIndex = -1; st.focus(); }
       } catch (err) {
@@ -769,6 +828,45 @@
     table.appendChild(tb);
     return table;
   }
+  const OTHER_NAME = "Other / outside the library";   // must match OTHER in Code.gs
+  function branchLabel(n) { return n === OTHER_NAME ? T[lang].otherName : n; }
+
+  /* Right-hand "Today's leaders" panel (wide screens). Refreshed only when the page
+     loads, the mode or language changes, or a score/initials are saved, so idle
+     computers don't keep calling the script. */
+  let sideSeq = 0;
+  async function refreshSide() {
+    const side = $("side"), t = T[lang];
+    $("game").classList.toggle("no-side", !SCRIPT_URL);
+    side.hidden = !SCRIPT_URL;
+    if (!SCRIPT_URL) return;
+    $("sideTitle").textContent = t.sideTitle;
+    $("sideFull").textContent = t.fullLb;
+    $("sideMeta").textContent = `${t.modeLabel[mode]} · ${t.langLabel}`;
+    const body = $("sideBody");
+    if (!body.firstChild) body.textContent = t.loading;
+    const seq = ++sideSeq;
+    try {
+      const d = await api("leaderboard", { lang, mode }, "GET");
+      if (seq !== sideSeq) return;                 // a newer refresh is on its way
+      $("sideMeta").textContent = `${t.modeLabel[mode]} · ${t.langLabel} · ${d.inLibrary ? t.playingAt(d.you) : t.playingOutside}`;
+      body.innerHTML = "";
+      if (!d.top.length) {
+        const p = document.createElement("p"); p.className = "empty"; p.textContent = t.noneYet; body.appendChild(p);
+      } else {
+        const nf = new Intl.NumberFormat(lang);
+        body.appendChild(makeTable(t.sideCaption, [
+          { label: t.rank, get: (r, i) => String(i + 1), num: true },
+          { label: t.initials, get: r => r.initials },
+          { label: t.pts, get: r => nf.format(r.score), num: true },
+          { label: t.branchCol, get: r => branchLabel(r.branch) }
+        ], d.top.slice(0, 5), r => r.branch === d.you));
+      }
+    } catch (e) {
+      if (seq === sideSeq) body.textContent = t.lbError;
+    }
+  }
+
   async function openLeaderboard() {
     const t = T[lang], body = $("lbBody");
     $("lbTitle").textContent = t.lbTitle;
@@ -781,8 +879,7 @@
       $("lbMeta").textContent += ` · ${d.inLibrary ? t.playingAt(d.you) : t.playingOutside}`;
       body.innerHTML = "";
       const nf = new Intl.NumberFormat(lang);
-      const OTHER_NAME = "Other / outside the library";   // must match OTHER in Code.gs
-      const bname = n => (n === OTHER_NAME ? t.otherName : n);
+      const bname = branchLabel;
       const playerCols = [
         { label: t.rank, get: (r, i) => String(i + 1), num: true },
         { label: t.initials, get: r => r.initials },
@@ -858,6 +955,7 @@
   $("helpBtn").addEventListener("click", () => $("helpDialog").showModal());
   $("helpClose").addEventListener("click", () => $("helpDialog").close());
   $("lbBtn").addEventListener("click", openLeaderboard);
+  $("sideFull").addEventListener("click", openLeaderboard);
   $("lbClose").addEventListener("click", () => $("lbDialog").close());
 
   // Optional: the start page can switch the game's language with
