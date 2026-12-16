@@ -487,6 +487,18 @@
     }
   }
 
+
+  /* Libble: small game icon at the bottom left of the floating bar */
+  .shelf { --focus: #FFBC42; }   /* bar is dark, so keyboard focus uses yellow */
+  .game-link {
+    display: inline-grid; place-items: center;
+    width: 2.9rem; height: 2.9rem; border-radius: 50%;
+    color: var(--max-yellow);
+  }
+  .game-link:hover { background: rgba(255, 255, 255, 0.14); }
+  .game-link svg { width: 2rem; height: 2rem; }
+  .game-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
   /* ---------- Accessibility adjustments ---------- */
   /* Hidden text for screen readers only */
   .sr-only {
@@ -687,6 +699,9 @@
   <div class="colorbar" aria-hidden="true"></div>
   <div class="shelf">
     <div class="shelf-inner">
+      <a class="game-link" href="https://hub.aacpl.net/Libble.html" target="_blank" rel="noopener" aria-label="Play Libble, the library word game (opens in a new tab)" data-i18n-label="libbleLabel" title="Play Libble" data-i18n-title="libbleTip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.3 5H6.7a4 4 0 0 0-3.96 3.4L2 14.6a2.7 2.7 0 0 0 4.7 2.2L9 14h6l2.3 2.8a2.7 2.7 0 0 0 4.7-2.2l-.74-6.2A4 4 0 0 0 17.3 5Z"/><path d="M6 11h4M8 9v4"/><path d="M15 12h.01M18 10h.01" stroke-width="3"/></svg>
+      </a>
       <p class="shelf-exit">
         <svg class="bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7"/></svg>
         <span data-i18n="shelfRight">Finished? Click Exit Session.</span>
@@ -766,6 +781,8 @@
       r2Body: "Los investigadores de seguridad están encontrando fallas en los sistemas operativos convencionales a un ritmo alarmante. Cada falla debe corregirse con una actualización, y las computadoras que esperan actualizaciones pueden estar en riesgo o fuera de servicio. Estos sistemas son mucho más complejos de lo que nuestros usuarios necesitan, y cada parte adicional es otro lugar donde algo puede salir mal.",
       r3Title: "Diseñadas para el uso que usted les da",
       r3Body: "Nuestros propios datos muestran que <strong>la gran mayoría de los usuarios usa nuestras computadoras para navegar por internet</strong>. Las Chromebox están diseñadas en torno al navegador web, así que hacen bien ese trabajo y dejan fuera mucho de lo que hace que otros sistemas operativos sean más difíciles de proteger.",
+      libbleLabel: "Jugar Libble, el juego de palabras de la biblioteca (se abre en una pestaña nueva)",
+      libbleTip: "Jugar Libble",
       shelfRight: "¿Terminó? Haga clic en Exit Session."
     }
   };
@@ -783,6 +800,9 @@
   });
   document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
     strings.en[el.dataset.i18nPlaceholder] = el.placeholder;
+  });
+  document.querySelectorAll("[data-i18n-title]").forEach(el => {
+    strings.en[el.dataset.i18nTitle] = el.title;
   });
 
   const toggle = document.getElementById("lang-toggle");
@@ -807,6 +827,10 @@
     document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
       const value = t[el.dataset.i18nPlaceholder];
       if (value !== undefined) el.placeholder = value;
+    });
+    document.querySelectorAll("[data-i18n-title]").forEach(el => {
+      const value = t[el.dataset.i18nTitle];
+      if (value !== undefined) el.title = value;
     });
     toggle.textContent = t.toggle;
     toggle.lang = lang === "en" ? "es" : "en";
