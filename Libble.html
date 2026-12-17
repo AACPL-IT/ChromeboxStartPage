@@ -93,7 +93,7 @@
   .score-line { font-size: 1.15rem; font-weight: 700; }
   .lb-form { margin: 10px auto 4px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
   .lb-form label { font-weight: 600; width: 100%; }
-  .lb-form input { width: 5.5em; font-size: 1.3rem; text-transform: uppercase; text-align: center;
+  .lb-form input { width: 5.5em; font-size: 1.3rem; text-align: center;
     letter-spacing: .2em; padding: 6px; border: 2px solid var(--border); border-radius: 6px; }
   .lb-form input:focus-visible { border-color: var(--focus); }
   .lb-form .help { width: 100%; margin: 0; font-size: .9rem; color: var(--muted); }
@@ -132,6 +132,8 @@
   .col-right .num { text-align: right; }
   .col-right tr.mine td, .col-right tr.mine th { font-weight: 700; }
   .col-right .empty { color: var(--muted); margin: 4px 0; }
+  .col-right .side-h { font-size: 1rem; margin: 10px 0 2px; }
+  .col-right table + table, .col-right table + .side-h { margin-top: 10px; }
   .side-btn { background: var(--brand); color: #fff; border: 0; border-radius: 6px;
     padding: 8px 14px; font-size: .95rem; font-weight: 600; cursor: pointer; margin-top: 6px; }
   .col-right { margin-top: 18px; }
@@ -294,11 +296,12 @@
       tomorrow: "Come back tomorrow for a new word!",
       practice: "Play a practice word", back: "Back to today’s word",
       close: "Close",
-      leaderboard: "Leaderboard", lbTitle: "Today’s leaderboard",
+      leaderboard: "Leaderboard", lbTitle: "Leaderboard",
       modeLabel: { adult: "Grown-ups", kids: "Kids" }, langLabel: "English",
       score: s => `${s} points`, practiceNoScore: "Practice games aren’t scored.",
       initialsLabel: "Add your initials to today’s leaderboard",
-      initialsHelp: "1 to 3 letters. Please don’t use your full name.",
+      initialsHelp: "1 to 3 letters. Capitals count, so ANA and Ana are different players. Use the same initials each day to build your all-time total. Please don’t use your full name.",
+      allTime: "All-time top players", capital: "capital", allTimeShort: "All-time top 5", totalCol: "Total points", gamesCol: "Games", mainBranchCol: "Plays most at", noneAllTime: "No all-time scores yet.",
       save: "Save", saving: "Saving…", saved: "Saved! You’re on the leaderboard.",
       viewLb: "See the leaderboard", playingAt: b => `Playing at ${b}`, playingOutside: "Playing outside the library", otherName: "Outside the library",
       sideTitle: "Today’s leaders", fullLb: "Full leaderboard", sideCaption: "Top 5 players today",
@@ -341,11 +344,12 @@
       tomorrow: "¡Vuelve mañana para una palabra nueva!",
       practice: "Jugar una palabra de práctica", back: "Volver a la palabra de hoy",
       close: "Cerrar",
-      leaderboard: "Clasificación", lbTitle: "Clasificación de hoy",
+      leaderboard: "Clasificación", lbTitle: "Clasificación",
       modeLabel: { adult: "Adultos", kids: "Niños" }, langLabel: "Español",
       score: s => `${s} puntos`, practiceNoScore: "Los juegos de práctica no tienen puntuación.",
       initialsLabel: "Agrega tus iniciales a la clasificación de hoy",
-      initialsHelp: "De 1 a 3 letras. Por favor, no uses tu nombre completo.",
+      initialsHelp: "De 1 a 3 letras. Las mayúsculas cuentan: ANA y Ana son jugadores distintos. Usa las mismas iniciales cada día para sumar tu total histórico. Por favor, no uses tu nombre completo.",
+      allTime: "Mejores jugadores de todos los tiempos", capital: "mayúscula", allTimeShort: "Los 5 mejores de todos los tiempos", totalCol: "Puntos totales", gamesCol: "Juegos", mainBranchCol: "Juega más en", noneAllTime: "Todavía no hay puntuaciones históricas.",
       save: "Guardar", saving: "Guardando…", saved: "¡Listo! Ya estás en la clasificación.",
       viewLb: "Ver la clasificación", playingAt: b => `Jugando en ${b}`, playingOutside: "Jugando fuera de la biblioteca", otherName: "Fuera de la biblioteca",
       sideTitle: "Líderes de hoy", fullLb: "Clasificación completa", sideCaption: "Los 5 mejores jugadores de hoy",
@@ -765,7 +769,7 @@
     const form = document.createElement("form");
     form.className = "lb-form"; form.noValidate = true;
     form.innerHTML = `<label for="initials"></label>
-      <input id="initials" name="initials" maxlength="3" autocomplete="off" autocapitalize="characters"
+      <input id="initials" name="initials" maxlength="3" autocomplete="off" autocapitalize="off"
              spellcheck="false" aria-describedby="initialsHelp initialsStatus">
       <button type="submit"></button>
       <p class="help" id="initialsHelp"></p>
@@ -776,17 +780,17 @@
     const input = form.querySelector("input");
     const status = form.querySelector("#initialsStatus");
     input.addEventListener("input", () => {
-      const v = input.value.toUpperCase().normalize("NFD").replace(/[^A-Z]/g, "").slice(0, 3);
+      const v = input.value.normalize("NFD").replace(/[^A-Za-z]/g, "").slice(0, 3);   // capitals are kept
       if (v !== input.value) input.value = v;
     });
     form.addEventListener("submit", async e => {
       e.preventDefault();
-      const v = input.value.trim().toUpperCase();
+      const v = input.value.trim();
       const showErr = msg => {
         status.textContent = msg; status.classList.add("error");
         input.setAttribute("aria-invalid", "true"); input.focus();
       };
-      if (!/^[A-Z]{1,3}$/.test(v)) return showErr(t.needLetters);
+      if (!/^[A-Za-z]{1,3}$/.test(v)) return showErr(t.needLetters);
       btn.disabled = true; btn.textContent = t.saving;
       try {
         await api("name", { id: game.resultId, initials: v });
@@ -805,8 +809,16 @@
     const pb = document.createElement("p"); pb.appendChild(viewBtn()); slot.appendChild(pb);
   }
 
+  // Screen readers say "ANA" and "Ana" the same way, so when a table has initials that
+  // differ only by capitals, each one is also spelled out letter by letter for them.
+  function spellInitials(s) {
+    return Array.from(s).map(ch => (ch !== ch.toLowerCase() ? `${T[lang].capital} ${ch}` : ch)).join(", ");
+  }
   function makeTable(caption, cols, rows, mineIndex) {
     const table = document.createElement("table");
+    const counts = {};
+    rows.forEach(r => { if (r.initials) { const k = r.initials.toUpperCase(); counts[k] = (counts[k] || 0) + 1; } });
+    const caseClash = Object.values(counts).some(n => n > 1);
     const cap = document.createElement("caption"); cap.textContent = caption; table.appendChild(cap);
     const thead = document.createElement("thead"); const trh = document.createElement("tr");
     cols.forEach(c => { const th = document.createElement("th"); th.scope = "col"; th.textContent = c.label;
@@ -819,7 +831,12 @@
       cols.forEach((c, j) => {
         const cell = document.createElement(j === 0 ? "th" : "td");
         if (j === 0) cell.scope = "row";
-        cell.textContent = c.get(r, i);
+        const text = c.get(r, i);
+        if (caseClash && c.label === T[lang].initials) {
+          const vis = document.createElement("span"); vis.setAttribute("aria-hidden", "true"); vis.textContent = text;
+          const sr = document.createElement("span"); sr.className = "sr-only"; sr.textContent = spellInitials(text);
+          cell.append(vis, sr);
+        } else cell.textContent = text;
         if (c.num) cell.className = "num";
         tr.appendChild(cell);
       });
@@ -851,17 +868,24 @@
       if (seq !== sideSeq) return;                 // a newer refresh is on its way
       $("sideMeta").textContent = `${t.modeLabel[mode]} · ${t.langLabel} · ${d.inLibrary ? t.playingAt(d.you) : t.playingOutside}`;
       body.innerHTML = "";
-      if (!d.top.length) {
-        const p = document.createElement("p"); p.className = "empty"; p.textContent = t.noneYet; body.appendChild(p);
-      } else {
-        const nf = new Intl.NumberFormat(lang);
-        body.appendChild(makeTable(t.sideCaption, [
-          { label: t.rank, get: (r, i) => String(i + 1), num: true },
-          { label: t.initials, get: r => r.initials },
-          { label: t.pts, get: r => nf.format(r.score), num: true },
-          { label: t.branchCol, get: r => branchLabel(r.branch) }
-        ], d.top.slice(0, 5), r => r.branch === d.you));
-      }
+      const nf = new Intl.NumberFormat(lang);
+      const section = (caption, rows, emptyText, cols, mine) => {
+        if (rows.length) { body.appendChild(makeTable(caption, cols, rows, mine)); return; }
+        const h = document.createElement("h3"); h.className = "side-h"; h.textContent = caption; body.appendChild(h);
+        const p = document.createElement("p"); p.className = "empty"; p.textContent = emptyText; body.appendChild(p);
+      };
+      section(t.sideCaption, d.top.slice(0, 5), t.noneYet, [
+        { label: t.rank, get: (r, i) => String(i + 1), num: true },
+        { label: t.initials, get: r => r.initials },
+        { label: t.pts, get: r => nf.format(r.score), num: true },
+        { label: t.branchCol, get: r => branchLabel(r.branch) }
+      ], r => r.branch === d.you);
+      section(t.allTimeShort, (d.lifetime || []).slice(0, 5), t.noneAllTime, [
+        { label: t.rank, get: (r, i) => String(i + 1), num: true },
+        { label: t.initials, get: r => r.initials },
+        { label: t.totalCol, get: r => nf.format(r.total), num: true },
+        { label: t.gamesCol, get: r => nf.format(r.games), num: true }
+      ], r => typeof game.named === "string" && r.initials === game.named);
     } catch (e) {
       if (seq === sideSeq) body.textContent = t.lbError;
     }
@@ -902,6 +926,13 @@
         { label: t.solvedCol, get: r => nf.format(r.solved), num: true },
         { label: t.avgCol, get: r => r.avgScore === null ? "–" : nf.format(r.avgScore), num: true }
       ], r => r.branch === d.you);
+      addSection(t.allTime, d.lifetime || [], t.noneAllTime, [
+        { label: t.rank, get: (r, i) => String(i + 1), num: true },
+        { label: t.initials, get: r => r.initials },
+        { label: t.totalCol, get: r => nf.format(r.total), num: true },
+        { label: t.gamesCol, get: r => nf.format(r.games), num: true },
+        { label: t.mainBranchCol, get: r => bname(r.branch) }
+      ], r => typeof game.named === "string" && r.initials === game.named);
     } catch (e) {
       body.textContent = t.lbError;
     }
