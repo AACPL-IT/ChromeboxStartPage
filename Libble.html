@@ -300,8 +300,8 @@
       modeLabel: { adult: "Grown-ups", kids: "Kids" }, langLabel: "English",
       score: s => `${s} points`, practiceNoScore: "Practice games aren’t scored.",
       initialsLabel: "Add your initials to today’s leaderboard",
-      initialsHelp: "1 to 3 letters. Capitals count, so ANA and Ana are different players. Use the same initials each day to build your all-time total. Please don’t use your full name.",
-      allTime: "All-time top players", capital: "capital", allTimeShort: "All-time top 5", totalCol: "Total points", gamesCol: "Games", mainBranchCol: "Plays most at", noneAllTime: "No all-time scores yet.",
+      initialsHelp: "1 to 3 letters. Please don’t use your full name.",
+      capital: "capital",
       save: "Save", saving: "Saving…", saved: "Saved! You’re on the leaderboard.",
       viewLb: "See the leaderboard", playingAt: b => `Playing at ${b}`, playingOutside: "Playing outside the library", otherName: "Outside the library",
       sideTitle: "Today’s leaders", fullLb: "Full leaderboard", sideCaption: "Top 5 players today",
@@ -348,8 +348,8 @@
       modeLabel: { adult: "Adultos", kids: "Niños" }, langLabel: "Español",
       score: s => `${s} puntos`, practiceNoScore: "Los juegos de práctica no tienen puntuación.",
       initialsLabel: "Agrega tus iniciales a la clasificación de hoy",
-      initialsHelp: "De 1 a 3 letras. Las mayúsculas cuentan: ANA y Ana son jugadores distintos. Usa las mismas iniciales cada día para sumar tu total histórico. Por favor, no uses tu nombre completo.",
-      allTime: "Mejores jugadores de todos los tiempos", capital: "mayúscula", allTimeShort: "Los 5 mejores de todos los tiempos", totalCol: "Puntos totales", gamesCol: "Juegos", mainBranchCol: "Juega más en", noneAllTime: "Todavía no hay puntuaciones históricas.",
+      initialsHelp: "De 1 a 3 letras. Por favor, no uses tu nombre completo.",
+      capital: "mayúscula",
       save: "Guardar", saving: "Guardando…", saved: "¡Listo! Ya estás en la clasificación.",
       viewLb: "Ver la clasificación", playingAt: b => `Jugando en ${b}`, playingOutside: "Jugando fuera de la biblioteca", otherName: "Fuera de la biblioteca",
       sideTitle: "Líderes de hoy", fullLb: "Clasificación completa", sideCaption: "Los 5 mejores jugadores de hoy",
@@ -880,12 +880,7 @@
         { label: t.pts, get: r => nf.format(r.score), num: true },
         { label: t.branchCol, get: r => branchLabel(r.branch) }
       ], r => r.branch === d.you);
-      section(t.allTimeShort, (d.lifetime || []).slice(0, 5), t.noneAllTime, [
-        { label: t.rank, get: (r, i) => String(i + 1), num: true },
-        { label: t.initials, get: r => r.initials },
-        { label: t.totalCol, get: r => nf.format(r.total), num: true },
-        { label: t.gamesCol, get: r => nf.format(r.games), num: true }
-      ], r => typeof game.named === "string" && r.initials === game.named);
+
     } catch (e) {
       if (seq === sideSeq) body.textContent = t.lbError;
     }
@@ -926,13 +921,6 @@
         { label: t.solvedCol, get: r => nf.format(r.solved), num: true },
         { label: t.avgCol, get: r => r.avgScore === null ? "–" : nf.format(r.avgScore), num: true }
       ], r => r.branch === d.you);
-      addSection(t.allTime, d.lifetime || [], t.noneAllTime, [
-        { label: t.rank, get: (r, i) => String(i + 1), num: true },
-        { label: t.initials, get: r => r.initials },
-        { label: t.totalCol, get: r => nf.format(r.total), num: true },
-        { label: t.gamesCol, get: r => nf.format(r.games), num: true },
-        { label: t.mainBranchCol, get: r => bname(r.branch) }
-      ], r => typeof game.named === "string" && r.initials === game.named);
     } catch (e) {
       body.textContent = t.lbError;
     }
